@@ -1,222 +1,46 @@
-# Offline Document Authenticity Checker: vision half
+# maomao
 
-A field worker photographs a document (land record, caste certificate, ration
-card, income proof). This package reads that photo on the device and prints one
-JSON object: a photo-quality gate, the fields it could read, a layout match
-against a cached template, a set of tamper signals, and a single
-red / yellow / green verdict with reasons in Hindi and English.
+Reads a photographed document on the phone and returns one JSON verdict: green, yellow or red, with reasons in Hindi and English.
 
-It is the vision half of a two-person build. The Android app (Person B) takes
-the photo, keeps it on the phone, and renders the JSON. **No image ever leaves
-the device and nothing here makes a network call.**
+## 🚩 The problem
 
-Read [`CONTRACT.md`](CONTRACT.md) first: that JSON is the product.
+A field worker checking a land record or a caste certificate has no registry to ask and often no signal. The photo is the only evidence, and a photo is easy to edit.
 
-## What it does not do
+## 💡 What it does
 
-This is not a trained model and it is not a forgery detector you can trust on
-real documents yet. Every signal is classical image processing or a plain rule:
+The package reads the photo on the device and prints one JSON object: a photo-quality gate, the fields it could read, a layout match against a cached template, a set of tamper signals, and a single verdict with reasons. No image leaves the device and nothing here makes a network call.
 
-| check | how it works |
-|---|---|
-| photo gate | Laplacian variance (blur), clipped-pixel fraction (glare), Hough line angle (skew), contour geometry (perspective), resolution, contrast, brightness |
-| OCR | Tesseract 4, `eng+hin`, word boxes mapped back to template regions |
-| layout | illumination-flattened SSIM plus ink-projection correlation against a cached template, ORB overlap as a weak third signal |
-| tamper | error level analysis per block class, paper-noise consistency, per-field character height and stroke weight, duplicated digit groups, seal copy and seal placement, date order, painted-over field |
+`CONTRACT.md` describes the JSON. That object is the product; the Android app that takes the photo is the other half of the build.
 
-Read the [Limitations](#limitations) section before you quote any number.
+## 🌟 What is in it
 
-## Install on Windows
+- Quality gate: blur, glare, skew, perspective, resolution, contrast, brightness. A bad photo goes back for a retake before anything else runs.
+- OCR through Tesseract 4 in English and Hindi, with word boxes mapped back to template fields.
+- Layout match: illumination-flattened SSIM and ink-projection correlation against a template, with ORB overlap as a weak third signal.
+- Tamper signals: error level analysis, paper-noise consistency, per-field character height and stroke weight, duplicated digit groups, copied or misplaced seals, date order, painted-over fields.
+- A synthetic test set and an accuracy harness you can regenerate.
+- 31 tests.
 
-1. Python 3.10 or newer, 64-bit. Check with `py -3.12 --version`.
-2. In the repo folder:
+## 🧠 How it is built
 
-   ```
-   py -3.12 -m pip install -r requirements.txt
-   ```
+Python, OpenCV, Pillow, pytesseract, and the Tesseract engine installed separately. Every check is classical image processing or a plain rule. There is no trained model.
 
-   That pulls `numpy`, `opencv-python-headless` (about 50 MB), `pillow` and
-   `pytesseract`. Nothing else.
-3. Install the Tesseract engine (it is a separate program, `pytesseract` is only
-   the wrapper). Use the UB Mannheim build:
-   <https://github.com/UB-Mannheim/tesseract/wiki>. In the installer, tick
-   **Additional language data** and select **Hindi**, otherwise only English is
-   read. Installed size is about 100 MB plus 2 MB for the Hindi model.
-4. Tesseract is usually on `PATH` after that. If `check` says the engine is not
-   installed, pass the full path:
+## 🛠 Run it
 
-   ```
-   py -3.12 -m docauth check photo.jpg --tesseract-cmd "C:\Program Files\Tesseract-OCR\tesseract.exe"
-   ```
+Install Python 3.10+ and the Tesseract engine (UB Mannheim build) with the Hindi language data ticked, then:
 
-Run everything from the repository root so `python -m docauth` finds the
-package. No `pip install -e .` step is needed; there is a `pyproject.toml` if you
-prefer one.
-
-## Run
-
-```
+```bash
+py -3.12 -m pip install -r requirements.txt
 py -3.12 -m docauth check samples\land_record.jpg --pretty
-py -3.12 -m docauth check photo.jpg --out result.json --quiet
-py -3.12 -m docauth templates
-py -3.12 -m docauth version
-```
-
-`check` prints the JSON on stdout and always exits 0 when the image was
-processed. `--debug-dir out\` also writes annotated images: the quality overlay,
-the straightened page, the ELA heat map and the tamper overlay.
-
-Typical result (trimmed, full file in `docs/sample_result_clean.json`):
-
-```json
-{
-  "contract_version": "1.0",
-  "document_type": "land_record",
-  "action": "accept",
-  "verdict": "green",
-  "score": 0.999,
-  "capture": { "status": "ok", "score": 100.0 },
-  "reasons": [
-    { "code": "TEMPLATE_MATCHED", "check": "template", "severity": "info", "source": "heuristic",
-      "message": { "en": "Layout matches the saved template for this document type.",
-                   "hi": "लेआउट इस दस्तावेज़ टाइप के सेव किए टेम्पलेट से मेल खाता है।" } }
-  ]
-}
-```
-
-## Template registry
-
-`templates/` holds one folder per document type:
-
-```
-templates/
-  index.json                 list of templates
-  land_record/
-    template.png             the reference page
-    template.json            field boxes + seal box on that page
-```
-
-`template.json`:
-
-```json
-{
-  "document_type": "land_record",
-  "synthetic": true,
-  "canvas": [1000, 1414],
-  "fields": { "owner_name": [394, 294, 890, 330], "...": [0, 0, 0, 0] },
-  "seal": [696, 1064, 868, 1236],
-  "notes": "..."
-}
-```
-
-**Every template shipped here is synthetic.** They were generated by
-`scripts/build_templates.py` from the same code that draws the test set, so they
-have the same fonts, spacing and seal as the synthetic documents. That means the
-layout scores in this repo are optimistic: a real 7/12 extract will not look
-exactly like this.
-
-To use a real document: photograph one clean sample of the type, save it as
-`templates/<type>/template.png`, write the field boxes in `template.json` (they
-are pixel coordinates on the template image), set `"synthetic": false`, and add
-the folder to `index.json`. The pipeline reports `TEMPLATE_IS_SYNTHETIC` as long
-as a template is synthetic, so the app can tell the two apart.
-
-If a document type has no template, the layout check reports
-`insufficient_template` and `TEMPLATE_MISSING`, and the score is computed from
-the remaining checks. It never guesses a layout match.
-
-## Synthetic test set and accuracy
-
-```
-py -3.12 scripts\generate_dataset.py --out dataset      # 44 images, 4 types x 11 variants
-py -3.12 scripts\evaluate.py --dataset dataset          # needs tesseract installed
-```
-
-The generator draws a fake page per document type and then makes variants:
-`clean`, `blur`, `glare`, `skew`, `lowres`, `dark`, and five tamper edits
-(white-out and retype a name, replace a date, copy the seal, paste digits over a
-number, re-compress a region). Edits are applied after a first JPEG pass, so an
-edited region really is double-compressed. Every page carries a footer saying it
-is a synthetic sample.
-
-Result on those 44 generated images (`reports/accuracy_synthetic.json`):
-
-| measure | value |
-|---|---|
-| capture gate (bad photo sent back for a retake) | precision 1.00, recall 1.00 |
-| tamper detection (any tamper warning on a tampered page) | precision 0.93, recall 0.70 |
-| `action` matches the expected action | 0.86 |
-| name edit caught | 4 / 4 |
-| date edit caught | 4 / 4 |
-| copied seal caught | 4 / 4 |
-| pasted digits caught | 0 / 4 |
-| re-compressed region caught | 0 / 4 |
-
-These numbers are accuracy on **synthetic** documents drawn by
-`docauth/synth.py`. They are not real-world accuracy and must not be presented
-as such. The two misses are real and expected: a pasted digit sits on a
-different JPEG block phase, so the pixels are never identical and OCR reads the
-result as an ordinary number; and error level analysis did not separate edited
-from clean pages on this set at all (clean pages already score 0.066 hotspot
-ratio against 0.065 for the edited one), so it is reported as a number and is
-not allowed to raise a warning by itself.
-
-## Tests
-
-```
 py -3.12 -m pytest tests -q
 ```
 
-31 tests cover the quality metrics, template matching and degradation, the
-tamper rules (dates, duplicated digits, seals, painted-over fields), the verdict
-merge, field extraction and date parsing.
+Run everything from the repository root so `python -m docauth` finds the package.
 
-## Limitations
+## 🚧 What it is not
 
-Read this before showing the tool to anyone.
-
-- **No trained model.** Every score comes from a hand-written heuristic or rule.
-  There is no learned forgery classifier, no font-recognition model, no OCR
-  post-correction.
-- **Synthetic templates.** Layout matching is only as good as the template. The
-  shipped templates are generated, so a real document will score lower than the
-  numbers above, and a badly scanned real page may not match at all.
-- **No real-document accuracy.** Nobody has run this on a real land record. The
-  harness measures the pipeline against images from the same generator that made
-  the templates.
-- **Blur threshold depends on resolution.** The Laplacian value is normalised to
-  a 1200 px long side, which makes it comparable across phones, but the threshold
-  itself was tuned on synthetic pages.
-- **Glare is measured as clipping.** A page photographed in dim light with a
-  bright but not saturated highlight will not be flagged.
-- **Tesseract is slow and literal.** Roughly 0.7 to 1.5 s per page on a laptop,
-  more on a phone. It mangles Devanagari more often than Latin text, so Hindi
-  field values will be less reliable than English ones.
-- **Field extraction is regex and document knowledge.** It reads what the page
-  says; it cannot tell whether the name on the page is the right person.
-- **Seals are found by colour.** A black-ink stamp is invisible to the seal
-  check.
-- **Date rules use the device clock.** A phone with a wrong date will warn about
-  future dates.
-- **ELA, texture and stroke-width checks are weak.** They are reported for
-  transparency and contribute little; the honest result is in the accuracy table.
-- **Nothing here verifies a document against a registry.** Real entitlement
-  checks need the issuing office. This tool only says "the photo is readable,
-  the layout looks like this type, and these pixels look edited or not".
-
-## Layout
-
-```
-docauth/          the package (quality, ocr, fields, template, tamper, verdict, pipeline, cli)
-templates/        template registry, all synthetic
-scripts/          build_templates.py, generate_dataset.py, evaluate.py
-tests/            pytest suite
-docs/             sample JSON outputs and debug images
-reports/          accuracy on the synthetic set
-```
-
-## Credit and scope
-
-Built for a two-person hackathon entry. Person A: this repository (vision, JSON
-contract, synthetic data, accuracy harness). Person B: the Android app, local
-storage, the rule display, QR verification and the Hindi UI.
+- No trained model. Every score is a hand-written heuristic.
+- Every template shipped is synthetic, drawn by the same generator that made the test images, so a real document will score lower and the layout numbers here are optimistic.
+- Accuracy on the 44-image synthetic set: capture gate precision and recall 1.00, tamper detection precision 0.93 and recall 0.70, pasted digits caught 0 of 4, re-compressed region caught 0 of 4. These are not real-world numbers.
+- Tesseract is slow and literal, and weaker on Devanagari than on Latin text.
+- Nothing is checked against a registry. It only says the photo is readable, the layout looks like this type, and these pixels look edited.
