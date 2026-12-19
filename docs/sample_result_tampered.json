@@ -1,0 +1,476 @@
+{
+  "contract_version": "1.0",
+  "generated_at": "2026-12-19T19:45:52+05:30",
+  "input": {
+    "path": "dataset/land_record/land_record_tamper_name.jpg",
+    "sha256": "10cca0f7a54e04ea06f9d005c29b8b98dde6fc9ee1d864f6c56ddd8afb5d318c",
+    "width": 1000,
+    "height": 1414
+  },
+  "document_type": "land_record",
+  "document_type_label": {
+    "en": "Land record (Record of Rights)",
+    "hi": "भूमि अभिलेख (अधिकार अभिलेख)"
+  },
+  "action": "review",
+  "verdict": "yellow",
+  "score": 0.992,
+  "capture": {
+    "status": "ok",
+    "score": 100.0,
+    "metrics": {
+      "blur_laplacian_var": 1498.18,
+      "glare_fraction": 0.002,
+      "skew_deg": 0.0,
+      "skew_method": "hough",
+      "perspective_deviation_deg": 0.0,
+      "contrast_std": 32.62,
+      "brightness_mean": 238.05,
+      "min_side_px": 1000,
+      "document_found": true
+    },
+    "reasons": []
+  },
+  "checks": {
+    "template": {
+      "status": "matched",
+      "document_type": "land_record",
+      "score": 0.9962,
+      "candidates": [
+        {
+          "document_type": "land_record",
+          "ssim": 0.9917,
+          "profile_correlation": 0.9982,
+          "orb_overlap": 0.72,
+          "score": 0.9962,
+          "vertical_shift": 0.0
+        },
+        {
+          "document_type": "income_proof",
+          "ssim": 0.9499,
+          "profile_correlation": 0.9792,
+          "orb_overlap": 0.075,
+          "score": 0.9737,
+          "vertical_shift": 0.0
+        },
+        {
+          "document_type": "caste_certificate",
+          "ssim": 0.9402,
+          "profile_correlation": 0.9587,
+          "orb_overlap": 0.065,
+          "score": 0.9637,
+          "vertical_shift": 0.0
+        },
+        {
+          "document_type": "ration_card",
+          "ssim": 0.937,
+          "profile_correlation": 0.9547,
+          "orb_overlap": 0.085,
+          "score": 0.9612,
+          "vertical_shift": 0.0
+        }
+      ],
+      "synthetic": true,
+      "template_notes": "Built from a generated sample by scripts/build_templates.py. Not a real document. Replace with a real sample before field use.",
+      "vertical_shift": 0.0,
+      "warp": "resize"
+    },
+    "ocr": {
+      "available": true,
+      "engine": "tesseract",
+      "engine_version": "tesseract 4.1.1",
+      "languages_used": [
+        "eng",
+        "hin"
+      ],
+      "languages_missing": [],
+      "mean_conf": 93.0,
+      "word_count": 61,
+      "text": "GOVERNMENT OF MAHARASHTRA\nRECORD OF RIGHTS (7/12 EXTRACT)\nभूमि अभिलेख\nOwner name :\nFather's name :\nVillage :\nKhasra / plot no. :\nArea :\nRecord no. :\nDate of issue :\nIssued by :\nAuthorised Signatory\nTehsildar, Khed\nOffice of the Tehsildar, Khed - Form VII\nVikram Rane\nShankar Vitthal Patil\nKhed, Pune\n142/2\n1.45 hectare\nRR-2026-00913\n14/03/2026\nTehsildar, Khed"
+    },
+    "tamper": {
+      "score": 0.985,
+      "checks": {
+        "ela": {
+          "score": 1.0,
+          "hotspot_ratio": 0.066,
+          "hotspots": [
+            [
+              72,
+              288,
+              24,
+              48
+            ],
+            [
+              216,
+              312,
+              240,
+              72
+            ],
+            [
+              576,
+              288,
+              48,
+              24
+            ],
+            [
+              480,
+              336,
+              144,
+              48
+            ],
+            [
+              72,
+              456,
+              24,
+              48
+            ],
+            [
+              168,
+              432,
+              216,
+              24
+            ],
+            [
+              144,
+              480,
+              288,
+              72
+            ],
+            [
+              192,
+              576,
+              192,
+              48
+            ]
+          ],
+          "page_ela_median": 0.26,
+          "block_stats": {
+            "text": {
+              "blocks": 551,
+              "median": 2.84,
+              "mad": 0.93
+            },
+            "paper": {
+              "blocks": 1827,
+              "median": 0.22,
+              "mad": 0.07
+            }
+          }
+        },
+        "texture": {
+          "score": 1.0,
+          "outlier_ratio": 0.0,
+          "paper_noise": 0.46
+        },
+        "font": {
+          "score": 1.0,
+          "fields": {
+            "owner_name": {
+              "chars": 9,
+              "height": 12.0,
+              "height_ratio": 0.941,
+              "thickness": 5.73,
+              "thickness_ratio": 1.233,
+              "size_spread": 0.207
+            },
+            "father_name": {
+              "chars": 16,
+              "height": 12.5,
+              "height_ratio": 0.98,
+              "thickness": 4.65,
+              "thickness_ratio": 1.0,
+              "size_spread": 0.152
+            },
+            "village": {
+              "chars": 8,
+              "height": 13.0,
+              "height_ratio": 1.02,
+              "thickness": 4.65,
+              "thickness_ratio": 1.0,
+              "size_spread": 0.254
+            },
+            "plot_no": {
+              "chars": 5,
+              "height": 15.0,
+              "height_ratio": 1.176,
+              "thickness": 3.82,
+              "thickness_ratio": 0.822,
+              "size_spread": 0.027
+            },
+            "area": {
+              "chars": 10,
+              "height": 12.5,
+              "height_ratio": 0.98,
+              "thickness": 4.65,
+              "thickness_ratio": 1.0,
+              "size_spread": 0.154
+            },
+            "record_no": {
+              "chars": 11,
+              "height": 15.0,
+              "height_ratio": 1.176,
+              "thickness": 3.82,
+              "thickness_ratio": 0.822,
+              "size_spread": 0.0
+            },
+            "date_of_issue": {
+              "chars": 9,
+              "height": 15.0,
+              "height_ratio": 1.176,
+              "thickness": 3.82,
+              "thickness_ratio": 0.822,
+              "size_spread": 0.028
+            },
+            "issuing_authority": {
+              "chars": 13,
+              "height": 11.0,
+              "height_ratio": 0.863,
+              "thickness": 4.65,
+              "thickness_ratio": 1.0,
+              "size_spread": 0.261
+            }
+          },
+          "page_height": 12.0,
+          "page_thickness": 3.82,
+          "reference_height": 12.8,
+          "reference_thickness": 4.65
+        },
+        "duplicate_digits": {
+          "score": 1.0,
+          "flagged": []
+        },
+        "seal": {
+          "score": 1.0,
+          "seals_found": 1,
+          "seal_boxes": [
+            [
+              696,
+              1064,
+              173,
+              173
+            ]
+          ],
+          "duplicate": null
+        },
+        "overwrite": {
+          "score": 0.82,
+          "flagged": [
+            {
+              "field": "owner_name",
+              "area": 2688,
+              "box": [
+                399,
+                299,
+                220,
+                21
+              ]
+            }
+          ],
+          "paper_level": 244.0
+        },
+        "dates": {
+          "score": 1.0
+        }
+      }
+    },
+    "fields": {
+      "score": 1.0,
+      "found": 8,
+      "expected": 8
+    }
+  },
+  "fields": {
+    "owner_name": {
+      "value": "Vikram Rane",
+      "confidence": 96.0,
+      "source": "region",
+      "label": {
+        "en": "Owner name",
+        "hi": "भूमि स्वामी का नाम"
+      },
+      "region": [
+        394.0,
+        294.0,
+        890.0,
+        330.0
+      ],
+      "valid": true
+    },
+    "father_name": {
+      "value": "Shankar Vitthal Patil",
+      "confidence": 94.0,
+      "source": "region",
+      "label": {
+        "en": "Father's name",
+        "hi": "पिता का नाम"
+      },
+      "region": [
+        394.0,
+        350.0,
+        890.0,
+        386.0
+      ],
+      "valid": true
+    },
+    "village": {
+      "value": "Khed, Pune",
+      "confidence": 94.0,
+      "source": "region",
+      "label": {
+        "en": "Village",
+        "hi": "गाँव"
+      },
+      "region": [
+        394.0,
+        406.0,
+        890.0,
+        442.0
+      ],
+      "valid": true
+    },
+    "plot_no": {
+      "value": "142/2",
+      "confidence": 93.0,
+      "source": "region",
+      "label": {
+        "en": "Plot / khasra no.",
+        "hi": "खसरा / प्लॉट संख्या"
+      },
+      "region": [
+        394.0,
+        462.0,
+        890.0,
+        498.0
+      ],
+      "valid": true
+    },
+    "area": {
+      "value": "1.45 hectare",
+      "confidence": 96.0,
+      "source": "region",
+      "label": {
+        "en": "Area",
+        "hi": "क्षेत्रफल"
+      },
+      "region": [
+        394.0,
+        518.0,
+        890.0,
+        554.0
+      ],
+      "valid": true
+    },
+    "record_no": {
+      "value": "RR-2026-00913",
+      "confidence": 92.0,
+      "source": "region",
+      "label": {
+        "en": "Record no.",
+        "hi": "अभिलेख संख्या"
+      },
+      "region": [
+        394.0,
+        574.0,
+        890.0,
+        610.0
+      ],
+      "valid": true
+    },
+    "date_of_issue": {
+      "value": "14/03/2026",
+      "confidence": 95.0,
+      "source": "region",
+      "label": {
+        "en": "Date of issue",
+        "hi": "जारी होने की तारीख़"
+      },
+      "region": [
+        394.0,
+        630.0,
+        890.0,
+        666.0
+      ],
+      "parsed": "2026-03-14"
+    },
+    "issuing_authority": {
+      "value": "Tehsildar, Khed",
+      "confidence": 90.0,
+      "source": "region",
+      "label": {
+        "en": "Issuing authority",
+        "hi": "जारीकर्ता अधिकारी"
+      },
+      "region": [
+        394.0,
+        686.0,
+        890.0,
+        722.0
+      ],
+      "valid": true
+    }
+  },
+  "verdict_components": {
+    "layout": 0.996,
+    "tamper": 0.985,
+    "fields": 1.0
+  },
+  "reasons": [
+    {
+      "code": "TAMPER_FIELD_OVERWRITE",
+      "check": "tamper",
+      "severity": "warn",
+      "source": "heuristic",
+      "message": {
+        "en": "A field looks painted over or erased.",
+        "hi": "एक फ़ील्ड के ऊपर पेंट या मिटाने जैसा लगता है।"
+      },
+      "field": "owner_name"
+    },
+    {
+      "code": "TEMPLATE_IS_SYNTHETIC",
+      "check": "template",
+      "severity": "info",
+      "source": "runtime",
+      "message": {
+        "en": "This template was built from a generated sample, not a real document.",
+        "hi": "यह टेम्पलेट जनरेट किए गए सैंपल से बना है, असली दस्तावेज़ से नहीं।"
+      }
+    },
+    {
+      "code": "TEMPLATE_MATCHED",
+      "check": "template",
+      "severity": "info",
+      "source": "heuristic",
+      "message": {
+        "en": "Layout matches the saved template for this document type.",
+        "hi": "लेआउट इस दस्तावेज़ टाइप के सेव किए टेम्पलेट से मेल खाता है।"
+      },
+      "measured": 0.9962,
+      "threshold": 0.78
+    }
+  ],
+  "summary": {
+    "en": "Something needs a closer look before this document is accepted.",
+    "hi": "इस दस्तावेज़ को मानने से पहले कुछ बातें जाँचनी ज़रूरी हैं।"
+  },
+  "meta": {
+    "pipeline_version": "1.0.0",
+    "elapsed_ms": 3064,
+    "offline": true,
+    "weights": {
+      "layout": 0.3,
+      "tamper": 0.45,
+      "fields": 0.25
+    },
+    "thresholds": {
+      "green_min": 0.78,
+      "yellow_min": 0.45,
+      "template_match": 0.78,
+      "blur_block": 40.0,
+      "glare_block": 0.045,
+      "skew_block": 8.0
+    },
+    "template_dir": "/home/sandbox/maomao/templates"
+  }
+}

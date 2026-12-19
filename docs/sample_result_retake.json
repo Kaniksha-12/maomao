@@ -1,0 +1,414 @@
+{
+  "contract_version": "1.0",
+  "generated_at": "2026-12-19T19:45:54+05:30",
+  "input": {
+    "path": "dataset/land_record/land_record_blur.jpg",
+    "sha256": "5ca21574f3c66495e2f6cdd8205703f8ef74365c30b819635f7b9afe0b42ff23",
+    "width": 1000,
+    "height": 1414
+  },
+  "document_type": "land_record",
+  "document_type_label": {
+    "en": "Land record (Record of Rights)",
+    "hi": "भूमि अभिलेख (अधिकार अभिलेख)"
+  },
+  "action": "retake",
+  "verdict": null,
+  "score": null,
+  "capture": {
+    "status": "retake",
+    "score": 45.0,
+    "metrics": {
+      "blur_laplacian_var": 5.77,
+      "glare_fraction": 0.0,
+      "skew_deg": 0.0,
+      "skew_method": "hough",
+      "perspective_deviation_deg": 0.02,
+      "contrast_std": 18.1,
+      "brightness_mean": 238.04,
+      "min_side_px": 1000,
+      "document_found": true
+    },
+    "reasons": [
+      {
+        "code": "BLUR_HIGH",
+        "check": "quality",
+        "severity": "block",
+        "source": "heuristic",
+        "message": {
+          "en": "Photo is too blurry to read reliably. Hold still and retake.",
+          "hi": "तस्वीर बहुत धुंधली है, पढ़ना भरोसेमंद नहीं होगा। फ़ोन स्थिर रखकर दोबारा फ़ोटो लें।"
+        },
+        "measured": 5.8,
+        "threshold": 40.0
+      },
+      {
+        "code": "LOW_CONTRAST",
+        "check": "quality",
+        "severity": "warn",
+        "source": "heuristic",
+        "message": {
+          "en": "Photo is washed out; text contrast is low.",
+          "hi": "तस्वीर फीकी है, टेक्स्ट का कंट्रास्ट कम है।"
+        },
+        "measured": 18.1,
+        "threshold": 30.0
+      }
+    ]
+  },
+  "checks": {
+    "template": {
+      "status": "matched",
+      "document_type": "land_record",
+      "score": 0.8508,
+      "candidates": [
+        {
+          "document_type": "land_record",
+          "ssim": 0.8885,
+          "profile_correlation": 0.6513,
+          "orb_overlap": 0.2297,
+          "score": 0.8508,
+          "vertical_shift": 0.0
+        },
+        {
+          "document_type": "income_proof",
+          "ssim": 0.8828,
+          "profile_correlation": 0.6263,
+          "orb_overlap": 0.0444,
+          "score": 0.841,
+          "vertical_shift": 0.0
+        },
+        {
+          "document_type": "caste_certificate",
+          "ssim": 0.8722,
+          "profile_correlation": 0.6113,
+          "orb_overlap": 0.0328,
+          "score": 0.8323,
+          "vertical_shift": 0.0
+        },
+        {
+          "document_type": "ration_card",
+          "ssim": 0.8736,
+          "profile_correlation": 0.6082,
+          "orb_overlap": 0.0579,
+          "score": 0.8319,
+          "vertical_shift": 0.0
+        }
+      ],
+      "synthetic": true,
+      "template_notes": "Built from a generated sample by scripts/build_templates.py. Not a real document. Replace with a real sample before field use.",
+      "vertical_shift": 0.0,
+      "warp": "resize"
+    },
+    "ocr": {
+      "available": true,
+      "engine": "tesseract",
+      "engine_version": "tesseract 4.1.1",
+      "languages_used": [
+        "eng",
+        "hin"
+      ],
+      "languages_missing": [],
+      "mean_conf": null,
+      "word_count": 0,
+      "text": ""
+    },
+    "tamper": {
+      "score": 0.9875,
+      "checks": {
+        "ela": {
+          "score": 1.0,
+          "hotspot_ratio": 0.0114,
+          "hotspots": [
+            [
+              384,
+              48,
+              240,
+              24
+            ],
+            [
+              792,
+              1152,
+              48,
+              48
+            ],
+            [
+              336,
+              1344,
+              48,
+              24
+            ],
+            [
+              408,
+              1344,
+              120,
+              24
+            ],
+            [
+              552,
+              1344,
+              120,
+              24
+            ]
+          ],
+          "page_ela_median": 0.05,
+          "block_stats": {
+            "text": {
+              "blocks": 576,
+              "median": 1.42,
+              "mad": 0.36
+            },
+            "paper": {
+              "blocks": 1799,
+              "median": 0.03,
+              "mad": 0.03
+            }
+          }
+        },
+        "texture": {
+          "score": 0.85,
+          "outlier_ratio": 0.445,
+          "paper_noise": 0.01
+        },
+        "font": {
+          "score": 1.0,
+          "fields": {
+            "owner_name": {
+              "chars": 3,
+              "height": 19.0,
+              "height_ratio": 1.0,
+              "thickness": 15.28,
+              "thickness_ratio": 1.0,
+              "size_spread": 0.0
+            },
+            "father_name": {
+              "chars": 3,
+              "height": 19.0,
+              "height_ratio": 1.0,
+              "thickness": 15.28,
+              "thickness_ratio": 1.0,
+              "size_spread": 0.05
+            },
+            "area": {
+              "chars": 3,
+              "height": 18.0,
+              "height_ratio": 0.947,
+              "thickness": 15.28,
+              "thickness_ratio": 1.0,
+              "size_spread": 0.045
+            }
+          },
+          "page_height": 14.5,
+          "page_thickness": 11.46,
+          "reference_height": 19.0,
+          "reference_thickness": 15.28
+        },
+        "duplicate_digits": {
+          "score": 1.0,
+          "flagged": []
+        },
+        "seal": {
+          "score": 1.0,
+          "seals_found": 0,
+          "seal_boxes": [],
+          "duplicate": null
+        },
+        "overwrite": {
+          "score": 1.0,
+          "flagged": [],
+          "paper_level": 244.0
+        },
+        "dates": {
+          "score": 1.0
+        }
+      }
+    },
+    "fields": {
+      "score": null,
+      "found": 0,
+      "expected": 8
+    }
+  },
+  "fields": {
+    "owner_name": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Owner name",
+        "hi": "भूमि स्वामी का नाम"
+      },
+      "region": [
+        394.0,
+        294.0,
+        890.0,
+        330.0
+      ],
+      "valid": false
+    },
+    "father_name": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Father's name",
+        "hi": "पिता का नाम"
+      },
+      "region": [
+        394.0,
+        350.0,
+        890.0,
+        386.0
+      ],
+      "valid": false
+    },
+    "village": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Village",
+        "hi": "गाँव"
+      },
+      "region": [
+        394.0,
+        406.0,
+        890.0,
+        442.0
+      ],
+      "valid": false
+    },
+    "plot_no": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Plot / khasra no.",
+        "hi": "खसरा / प्लॉट संख्या"
+      },
+      "region": [
+        394.0,
+        462.0,
+        890.0,
+        498.0
+      ],
+      "valid": false
+    },
+    "area": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Area",
+        "hi": "क्षेत्रफल"
+      },
+      "region": [
+        394.0,
+        518.0,
+        890.0,
+        554.0
+      ],
+      "valid": false
+    },
+    "record_no": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Record no.",
+        "hi": "अभिलेख संख्या"
+      },
+      "region": [
+        394.0,
+        574.0,
+        890.0,
+        610.0
+      ],
+      "valid": false
+    },
+    "date_of_issue": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Date of issue",
+        "hi": "जारी होने की तारीख़"
+      },
+      "region": [
+        394.0,
+        630.0,
+        890.0,
+        666.0
+      ],
+      "parsed": null
+    },
+    "issuing_authority": {
+      "value": null,
+      "confidence": null,
+      "source": "none",
+      "label": {
+        "en": "Issuing authority",
+        "hi": "जारीकर्ता अधिकारी"
+      },
+      "region": [
+        394.0,
+        686.0,
+        890.0,
+        722.0
+      ],
+      "valid": false
+    }
+  },
+  "verdict_components": {
+    "capture": 45.0
+  },
+  "reasons": [
+    {
+      "code": "BLUR_HIGH",
+      "check": "quality",
+      "severity": "block",
+      "source": "heuristic",
+      "message": {
+        "en": "Photo is too blurry to read reliably. Hold still and retake.",
+        "hi": "तस्वीर बहुत धुंधली है, पढ़ना भरोसेमंद नहीं होगा। फ़ोन स्थिर रखकर दोबारा फ़ोटो लें।"
+      },
+      "measured": 5.8,
+      "threshold": 40.0
+    },
+    {
+      "code": "LOW_CONTRAST",
+      "check": "quality",
+      "severity": "warn",
+      "source": "heuristic",
+      "message": {
+        "en": "Photo is washed out; text contrast is low.",
+        "hi": "तस्वीर फीकी है, टेक्स्ट का कंट्रास्ट कम है।"
+      },
+      "measured": 18.1,
+      "threshold": 30.0
+    }
+  ],
+  "summary": {
+    "en": "Photo is not usable. Retake it before judging authenticity.",
+    "hi": "तस्वीर इस्तेमाल लायक नहीं है। असली-नकली जाँचने से पहले दोबारा फ़ोटो लें।"
+  },
+  "meta": {
+    "pipeline_version": "1.0.0",
+    "elapsed_ms": 1947,
+    "offline": true,
+    "weights": {
+      "layout": 0.3,
+      "tamper": 0.45,
+      "fields": 0.25
+    },
+    "thresholds": {
+      "green_min": 0.78,
+      "yellow_min": 0.45,
+      "template_match": 0.78,
+      "blur_block": 40.0,
+      "glare_block": 0.045,
+      "skew_block": 8.0
+    },
+    "template_dir": "/home/sandbox/maomao/templates"
+  }
+}
