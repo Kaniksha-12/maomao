@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docauth"
+version = "1.0.0"
+description = "Offline document authenticity checks: photo gate, OCR, layout template match, tamper heuristics, one JSON verdict."
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "pillow>=10.0",
+    "pytesseract>=0.3.10",
+]
+
+[tool.setuptools]
+packages = ["docauth"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
