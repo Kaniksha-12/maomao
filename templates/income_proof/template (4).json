@@ -1,0 +1,53 @@
+{
+  "document_type": "income_proof",
+  "synthetic": true,
+  "canvas": [
+    1000,
+    1414
+  ],
+  "fields": {
+    "name": [
+      394,
+      294,
+      890,
+      330
+    ],
+    "annual_income": [
+      394,
+      350,
+      890,
+      386
+    ],
+    "certificate_no": [
+      394,
+      406,
+      890,
+      442
+    ],
+    "date_of_issue": [
+      394,
+      462,
+      890,
+      498
+    ],
+    "valid_until": [
+      394,
+      518,
+      890,
+      554
+    ],
+    "issuing_authority": [
+      394,
+      574,
+      890,
+      610
+    ]
+  },
+  "seal": [
+    696,
+    1064,
+    868,
+    1236
+  ],
+  "notes": "Built from a generated sample by scripts/build_templates.py. Not a real document. Replace with a real sample before field use."
+}
