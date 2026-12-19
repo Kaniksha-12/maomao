@@ -1,0 +1,26 @@
+{
+  "registry_version": 1,
+  "note": "All templates here are synthetic. Add real ones with synthetic=false.",
+  "templates": [
+    {
+      "document_type": "land_record",
+      "path": "land_record",
+      "synthetic": true
+    },
+    {
+      "document_type": "caste_certificate",
+      "path": "caste_certificate",
+      "synthetic": true
+    },
+    {
+      "document_type": "ration_card",
+      "path": "ration_card",
+      "synthetic": true
+    },
+    {
+      "document_type": "income_proof",
+      "path": "income_proof",
+      "synthetic": true
+    }
+  ]
+}
