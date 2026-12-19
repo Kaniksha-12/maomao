@@ -1,0 +1,59 @@
+{
+  "document_type": "ration_card",
+  "synthetic": true,
+  "canvas": [
+    1000,
+    1414
+  ],
+  "fields": {
+    "head_of_family": [
+      394,
+      294,
+      700,
+      330
+    ],
+    "card_no": [
+      394,
+      350,
+      700,
+      386
+    ],
+    "category": [
+      394,
+      406,
+      700,
+      442
+    ],
+    "village": [
+      394,
+      462,
+      700,
+      498
+    ],
+    "member_count": [
+      394,
+      518,
+      700,
+      554
+    ],
+    "date_of_issue": [
+      394,
+      574,
+      700,
+      610
+    ],
+    "issuing_authority": [
+      394,
+      630,
+      700,
+      666
+    ]
+  },
+  "seal": [
+    696,
+    1064,
+    868,
+    1236
+  ],
+  "notes": "Built from a generated sample by scripts/build_templates.py. Not a real document. Replace with a real sample before field use."
+}
