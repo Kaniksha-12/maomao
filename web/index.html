@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pramaan: an offline document authenticity checker</title>
+<meta name="description" content="Photograph an entitlement document and get a red, yellow or green authenticity verdict with reasons. Read on the phone. Nothing uploaded.">
+<meta name="theme-color" content="#EAF1FD">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── icon sprite ───────────────────────────────────────────── -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a2 2 0 0 0 1.7-.9l.5-.8A1.6 1.6 0 0 1 11.2 3h1.6a1.6 1.6 0 0 1 1.3.7l.5.8a2 2 0 0 0 1.7.9h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8z"/><circle cx="12" cy="12.3" r="3.4"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M4 12h16"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></symbol>
+  <symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><path d="M9.5 9.6l1.8 1.9 3.4-3.6"/><path d="M9 15.4L8 21l4-2 4 2-1-5.6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.5v6c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5v-6L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6l1.4 1.4L8 4.8" transform="translate(0 0)"/><circle cx="4.6" cy="12" r="1"/><circle cx="4.6" cy="18" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l8.5 15H3.5L12 4z"/><path d="M12 10v4"/><circle cx="12" cy="16.6" r=".6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-wifioff" viewBox="0 0 24 24"><path d="M3 9a15 15 0 0 1 6.2-3.2M14 5.4A15 15 0 0 1 21 9"/><path d="M6.5 12.4A10.6 10.6 0 0 1 10 10.7M14.4 10.8a10.6 10.6 0 0 1 3.1 1.6"/><path d="M9.5 15.7a5.6 5.6 0 0 1 5.2.2"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L6 13h5l-1 8 7-10h-5l1-8z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5.5h3"/><circle cx="12" cy="18" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 16.4 8.6 4 4 0 0 1 19.9 15"/><path d="M3 3l18 18"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2.2-6-2.7m12 5.2v-3.4c0-1 .1-1.4-.5-2 2.7-.3 4.5-1.4 4.5-4.9a3.9 3.9 0 0 0-1-2.7 3.6 3.6 0 0 0-.1-2.7s-.9-.3-2.9 1.1a10 10 0 0 0-5.2 0C7.8 5.5 6.9 5.8 6.9 5.8a3.6 3.6 0 0 0-.1 2.7 3.9 3.9 0 0 0-1 2.7c0 3.5 1.8 4.6 4.5 4.9-.5.5-.5 1-.5 2V21"/></symbol>
+  <symbol id="i-x-social" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V17M8 7.4v.1M12 17v-3.6a2 2 0 0 1 4 0V17"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.8 7.2l8.2 6 8.2-6"/></symbol>
+</svg>
+
+<!-- ── nav ───────────────────────────────────────────────────── -->
+<header class="site-head">
+  <div class="container">
+    <nav class="navbar" aria-label="Main">
+      <span class="nav-hair" aria-hidden="true"></span>
+      <a class="brand" href="#top" aria-label="Pramaan home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 3.5h6.5L18 8v12.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.6V8H18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 13.6l1.7 1.7 3.2-3.4" fill="none" stroke="#3ACBFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-word">Pra<em>maan</em></span>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link is-current" href="#how">How it works <svg class="chev"><use href="#i-chevron"/></svg></a>
+        <a class="nav-link" href="#verdicts">Verdicts <svg class="chev"><use href="#i-chevron"/></svg></a>
+        <a class="nav-link" href="#offline">Offline</a>
+        <a class="nav-link" href="#who">Who it's for</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="nav-signin" href="https://github.com/Kaniksha-12/maomao" target="_blank" rel="noopener">Repository</a>
+        <a class="btn btn-primary btn-sm" href="#try">Open the checker <svg class="i"><use href="#i-arrow-right"/></svg></a>
+      </div>
+
+      <div class="nav-mobile">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <span class="nav-progress" id="navProgress" aria-hidden="true"></span>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <a href="#how">How it works</a>
+      <a href="#verdicts">Verdicts</a>
+      <a href="#offline">Offline</a>
+      <a href="#who">Who it's for</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="#try">Open the checker <svg class="i"><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ── hero ──────────────────────────────────────────────────── -->
+<section class="hero" id="try">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-paper">
+      <!-- document stack, drawn: three faint sheets + a seal + a scan beam -->
+      <svg class="paper-art" viewBox="104 26 556 556" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2=".6" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#eaf2ff"/>
+          </linearGradient>
+          <linearGradient id="sealG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#146BFF" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#00D4FF" stop-opacity=".1"/>
+          </linearGradient>
+          <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#146BFF" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#146BFF" stop-opacity=".28"/>
+            <stop offset="1" stop-color="#00D4FF" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <g class="ps ps-3" transform="rotate(-13 380 330)">
+          <rect x="150" y="90" width="290" height="400" rx="8" fill="#ffffff" stroke="#d5e2f8"/>
+        </g>
+        <g class="ps ps-2" transform="rotate(-6.5 400 340)">
+          <rect x="196" y="86" width="290" height="400" rx="8" fill="url(#pg)" stroke="#d9e5f9"/>
+        </g>
+        <g class="ps ps-1">
+          <rect x="248" y="82" width="290" height="400" rx="8" fill="#ffffff" stroke="#dde8fa"/>
+          <rect x="276" y="116" width="118" height="8" rx="4" fill="#dfe9fa"/>
+          <rect x="276" y="134" width="72" height="6" rx="3" fill="#eaf1fc"/>
+          <g fill="#e8effc">
+            <rect x="276" y="170" width="232" height="5.5" rx="2.75"/>
+            <rect x="276" y="186" width="206" height="5.5" rx="2.75"/>
+            <rect x="276" y="202" width="222" height="5.5" rx="2.75"/>
+            <rect x="276" y="218" width="164" height="5.5" rx="2.75"/>
+            <rect x="276" y="250" width="232" height="5.5" rx="2.75"/>
+            <rect x="276" y="266" width="188" height="5.5" rx="2.75"/>
+            <rect x="276" y="282" width="220" height="5.5" rx="2.75"/>
+            <rect x="276" y="298" width="140" height="5.5" rx="2.75"/>
+          </g>
+          <g class="seal">
+            <circle cx="452" cy="396" r="44" fill="url(#sealG)" stroke="#146BFF" stroke-opacity=".28" stroke-width="1.2" stroke-dasharray="3 4"/>
+            <circle cx="452" cy="396" r="33" fill="none" stroke="#146BFF" stroke-opacity=".2" stroke-width="1"/>
+            <path d="M438 396l10 10 19-21" fill="none" stroke="#146BFF" stroke-opacity=".42" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="stamp" transform="rotate(-8 300 350)">
+            <rect x="268" y="336" width="96" height="26" rx="4" fill="none" stroke="#146BFF" stroke-opacity=".22" stroke-width="1.2"/>
+            <text x="316" y="353" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2" fill="#146BFF" fill-opacity=".3">VERIFIED</text>
+          </g>
+          <g class="scanline">
+            <rect x="248" y="240" width="290" height="54" fill="url(#beam)"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="hero-wash"></div>
+    <div class="hero-fade-top"></div>
+    <div class="hero-fade-bottom"></div>
+  </div>
+
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <div class="hero-eyebrow-row">
+        <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> Offline verification · field ready</span>
+      </div>
+
+      <h1 class="hero-title">Photograph the document.<br><span class="text-gradient">Get a verdict on the spot.</span></h1>
+
+      <p class="hero-desc">Pramaan reads a photographed entitlement document on the phone itself, checking print quality, layout, seal and tampering, and returns a red, yellow or green verdict with the reasons behind it. No signal, no upload, no login.</p>
+
+      <div class="console" id="console">
+        <div class="console-tabs" role="tablist" aria-label="Checker panels">
+          <button class="console-tab is-active" role="tab" aria-selected="true" aria-controls="panel-scan" data-panel="scan">
+            <svg class="i"><use href="#i-camera"/></svg><span>Scan</span>
+          </button>
+          <button class="console-tab" role="tab" aria-selected="false" aria-controls="panel-verdict" data-panel="verdict">
+            <svg class="i"><use href="#i-shield"/></svg><span>Verdict</span><i class="dot"></i>
+          </button>
+          <button class="console-tab" role="tab" aria-selected="false" aria-controls="panel-reasons" data-panel="reasons">
+            <svg class="i"><use href="#i-list"/></svg><span>Reasons</span><i class="dot"></i>
+          </button>
+          <button class="console-tab" role="tab" aria-selected="false" aria-controls="panel-offline" data-panel="offline">
+            <svg class="i"><use href="#i-wifioff"/></svg><span>Offline</span><i class="dot"></i>
+          </button>
+        </div>
+
+        <div class="console-body">
+          <!-- scan -->
+          <div class="console-panel is-active" id="panel-scan" role="tabpanel">
+            <div class="console-meta">
+              <p>Frame the page. Five checks run before the shutter closes.</p>
+              <span class="chip chip-live"><i class="pulse"></i> On-device</span>
+            </div>
+            <div class="console-row">
+              <div class="field">
+                <svg class="i"><use href="#i-doc"/></svg>
+                <span class="field-text" id="fieldText">Ration card · page 1</span>
+              </div>
+              <button class="btn btn-primary btn-run" id="runCheck">
+                <span>Run check</span><svg class="i"><use href="#i-arrow-right"/></svg>
+              </button>
+            </div>
+            <ol class="stage-strip" id="stageStrip" aria-live="polite">
+              <li data-stage="quality"><span class="stage-dot"></span>Quality gate</li>
+              <li data-stage="ocr"><span class="stage-dot"></span>Read text</li>
+              <li data-stage="template"><span class="stage-dot"></span>Template match</li>
+              <li data-stage="tamper"><span class="stage-dot"></span>Tamper check</li>
+              <li data-stage="verdict"><span class="stage-dot"></span>Verdict</li>
+            </ol>
+          </div>
+
+          <!-- verdict -->
+          <div class="console-panel" id="panel-verdict" role="tabpanel" hidden>
+            <div class="console-meta">
+              <p>What the worker sees the moment the check ends.</p>
+              <span class="chip chip-device"><i class="pulse"></i> No network used</span>
+            </div>
+            <div class="verdict-card" id="verdictCard" data-verdict="green">
+              <div class="verdict-head">
+                <span class="verdict-badge"><svg class="i"><use href="#i-check"/></svg></span>
+                <div class="verdict-copy">
+                  <strong id="verdictLabel">Authentic</strong>
+                  <span id="verdictSub">Layout, fields and seal all match the reference form.</span>
+                </div>
+                <span class="verdict-score"><b id="verdictScore">94</b><small>%</small></span>
+              </div>
+              <ul class="verdict-reasons" id="verdictReasons"></ul>
+            </div>
+          </div>
+
+          <!-- reasons -->
+          <div class="console-panel" id="panel-reasons" role="tabpanel" hidden>
+            <div class="console-meta">
+              <p>Every verdict carries its evidence, in plain language.</p>
+              <span class="chip chip-device">Explainable</span>
+            </div>
+            <ul class="reason-list" id="reasonList"></ul>
+          </div>
+
+          <!-- offline -->
+          <div class="console-panel" id="panel-offline" role="tabpanel" hidden>
+            <div class="console-meta">
+              <p>The photo is read where it is taken. Nothing is queued for a server.</p>
+              <span class="chip chip-live"><i class="pulse"></i> On-device</span>
+            </div>
+            <ul class="offline-list">
+              <li><svg class="i"><use href="#i-phone"/></svg><span>The image stays in the app's memory and is discarded when the check ends.</span></li>
+              <li><svg class="i"><use href="#i-cloud-off"/></svg><span>0 bytes leave the device. No account, no upload, no sync required.</span></li>
+              <li><svg class="i"><use href="#i-lock"/></svg><span>If the worker wants a record, the verdict is saved locally and can be exported by hand.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-ghost" href="#how">See the five checks <svg class="i"><use href="#i-arrow-ur"/></svg></a>
+        <span class="muted-note">No login required · Works without a signal</span>
+      </div>
+
+      <div class="hero-trust">
+        <div class="trust-row">
+          <span class="trust-item"><svg class="i"><use href="#i-camera"/></svg>1 photo</span>
+          <span class="trust-sep" aria-hidden="true"></span>
+          <span class="trust-item"><svg class="i"><use href="#i-shield"/></svg>5 checks</span>
+          <span class="trust-sep" aria-hidden="true"></span>
+          <span class="trust-item"><svg class="i"><use href="#i-cloud-off"/></svg>0 uploads</span>
+        </div>
+        <p>Built for the desks that run on paper: ration shops, panchayat offices, health camps and pension counters.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-ticker">
+    <div class="container">
+      <div class="ticker-row">
+        <span class="ticker-lead"><i class="pulse"></i> On-device</span>
+        <div class="ticker-mask">
+          <div class="ticker-track">
+            <span class="ticker-chip"><b class="v v-green"></b>Ration card <i>·</i> green</span>
+            <span class="ticker-chip"><b class="v v-green"></b>MGNREGA job card <i>·</i> green</span>
+            <span class="ticker-chip"><b class="v v-amber"></b>Land record <i>·</i> yellow</span>
+            <span class="ticker-chip"><b class="v v-green"></b>Pension order <i>·</i> green</span>
+            <span class="ticker-chip"><b class="v v-red"></b>Income certificate <i>·</i> red</span>
+            <span class="ticker-chip"><b class="v v-amber"></b>Caste certificate <i>·</i> yellow</span>
+            <span class="ticker-chip"><b class="v v-green"></b>Bank passbook <i>·</i> green</span>
+            <span class="ticker-chip"><b class="v v-green"></b>Scholarship form <i>·</i> green</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-green"></b>Ration card <i>·</i> green</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-green"></b>MGNREGA job card <i>·</i> green</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-amber"></b>Land record <i>·</i> yellow</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-green"></b>Pension order <i>·</i> green</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-red"></b>Income certificate <i>·</i> red</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-amber"></b>Caste certificate <i>·</i> yellow</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-green"></b>Bank passbook <i>·</i> green</span>
+            <span class="ticker-chip" aria-hidden="true"><b class="v v-green"></b>Scholarship form <i>·</i> green</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── the checks (quick tools) ──────────────────────────────── -->
+<section class="section checks" id="how">
+  <div class="section-glow section-glow--a" aria-hidden="true"></div>
+  <div class="section-glow section-glow--b" aria-hidden="true"></div>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> The pipeline</span>
+      <h2 class="h2-sm">Eight checks. One photo.<br>No network.</h2>
+      <p>Four stages read the page, four judge it. Each one can stop the verdict, and each one leaves a reason.</p>
+    </div>
+
+    <div class="check-group">
+      <p class="group-label">Reading the page</p>
+      <div class="check-grid">
+        <a class="check-card" href="#how">
+          <span class="check-icon"><svg class="i"><use href="#i-camera"/></svg></span>
+          <h3>Quality gate</h3>
+          <p>Blur, glare, crop and shadow. Re-shoot before the check wastes a pass.</p>
+          <span class="check-foot"><span>Stage 01</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+        <a class="check-card" href="#how">
+          <span class="check-icon"><svg class="i"><use href="#i-scan"/></svg></span>
+          <h3>Deskew &amp; crop</h3>
+          <p>Square the page, flatten the curve, lock the corners.</p>
+          <span class="check-foot"><span>Stage 02</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+        <a class="check-card" href="#how">
+          <span class="check-icon"><svg class="i"><use href="#i-doc"/></svg></span>
+          <h3>Read the text</h3>
+          <p>On-device OCR pulls every line off the page, in the local script too.</p>
+          <span class="check-foot"><span>Stage 03</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+        <a class="check-card" href="#how">
+          <span class="check-icon"><svg class="i"><use href="#i-list"/></svg></span>
+          <h3>Parse the fields</h3>
+          <p>Name, scheme, amount, date and ID, pulled into a fixed shape.</p>
+          <span class="check-foot"><span>Stage 04</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="check-group">
+      <p class="group-label">Judging the page</p>
+      <div class="check-grid">
+        <a class="check-card" href="#verdicts">
+          <span class="check-icon"><svg class="i"><use href="#i-layers"/></svg></span>
+          <h3>Template match</h3>
+          <p>Does the layout match the form it claims to be, field by field?</p>
+          <span class="check-foot"><span>Stage 05</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+        <a class="check-card" href="#verdicts">
+          <span class="check-icon"><svg class="i"><use href="#i-seal"/></svg></span>
+          <h3>Seal &amp; stamp</h3>
+          <p>Present, round, in the right corner, with the expected marks.</p>
+          <span class="check-foot"><span>Stage 06</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+        <a class="check-card" href="#verdicts">
+          <span class="check-icon"><svg class="i"><use href="#i-search"/></svg></span>
+          <h3>Tamper check</h3>
+          <p>Erased print, pasted patches, overwritten digits, mismatched ink.</p>
+          <span class="check-foot"><span>Stage 07</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+        <a class="check-card" href="#verdicts">
+          <span class="check-icon"><svg class="i"><use href="#i-shield"/></svg></span>
+          <h3>Verdict</h3>
+          <p>Red, yellow or green, with the reasons written out underneath.</p>
+          <span class="check-foot"><span>Stage 08</span><span class="round-arrow"><svg class="i"><use href="#i-arrow-right"/></svg></span></span>
+          <span class="check-bar" aria-hidden="true"></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── verdicts (platform) ───────────────────────────────────── -->
+<section class="section verdicts" id="verdicts">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> Three outcomes</span>
+      <h2>One question, answered in <span class="text-gradient">three colours</span></h2>
+      <p>Pramaan never says "maybe". It says what it found, how sure it is, and what the worker should do next.</p>
+    </div>
+
+    <div class="verdict-cards">
+      <article class="vcard vcard--green">
+        <div class="vcard-top">
+          <span class="vcard-icon"><svg class="i"><use href="#i-check"/></svg></span>
+          <span class="chip chip-live"><i class="pulse"></i> Pass</span>
+        </div>
+        <h3>Green: authentic</h3>
+        <p class="vcard-body">The page reads cleanly, the layout matches the real form, the seal sits where it should and nothing on the surface was altered. Accept it and move on.</p>
+        <ul class="tick-list">
+          <li><svg class="i"><use href="#i-check"/></svg>Layout matches</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Fields complete</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Seal in place</li>
+          <li><svg class="i"><use href="#i-check"/></svg>No tampering</li>
+        </ul>
+        <div class="vcard-foot">
+          <a href="#how">What green allows <svg class="i"><use href="#i-arrow-right"/></svg></a>
+          <span class="vcard-mini">Proceed</span>
+        </div>
+      </article>
+
+      <article class="vcard vcard--amber">
+        <div class="vcard-top">
+          <span class="vcard-icon"><svg class="i"><use href="#i-alert"/></svg></span>
+          <span class="chip chip-review">Review</span>
+        </div>
+        <h3>Yellow: needs a second look</h3>
+        <p class="vcard-body">Something is off but not decisive: a soft photo, a partial seal, a field that reads differently from the rest. Re-shoot, or hand it to a supervisor with the reasons attached.</p>
+        <ul class="tick-list">
+          <li><svg class="i"><use href="#i-alert"/></svg>Low confidence</li>
+          <li><svg class="i"><use href="#i-alert"/></svg>Seal partial</li>
+          <li><svg class="i"><use href="#i-alert"/></svg>Field mismatch</li>
+          <li><svg class="i"><use href="#i-alert"/></svg>Photo quality</li>
+        </ul>
+        <div class="vcard-foot">
+          <a href="#faq">When yellow is enough <svg class="i"><use href="#i-arrow-right"/></svg></a>
+          <span class="vcard-mini">Re-shoot</span>
+        </div>
+      </article>
+
+      <article class="vcard vcard--red">
+        <div class="vcard-top">
+          <span class="vcard-icon"><svg class="i"><use href="#i-x"/></svg></span>
+          <span class="chip chip-flag">Flag</span>
+        </div>
+        <h3>Red: not authentic</h3>
+        <p class="vcard-body">A hard failure: digits overwritten, a patch pasted over a line, a seal that isn't the one this form carries, or a layout that was never the real form. Stop and escalate.</p>
+        <ul class="tick-list">
+          <li><svg class="i"><use href="#i-x"/></svg>Altered text</li>
+          <li><svg class="i"><use href="#i-x"/></svg>Seal mismatch</li>
+          <li><svg class="i"><use href="#i-x"/></svg>Wrong template</li>
+          <li><svg class="i"><use href="#i-x"/></svg>Escalate</li>
+        </ul>
+        <div class="vcard-foot">
+          <a href="#faq">What to do on red <svg class="i"><use href="#i-arrow-right"/></svg></a>
+          <span class="vcard-mini">Stop</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── numbers ───────────────────────────────────────────────── -->
+<section class="section numbers">
+  <div class="container">
+    <div class="stat-card">
+      <div class="stat">
+        <span class="stat-icon"><svg class="i"><use href="#i-list"/></svg></span>
+        <strong class="stat-num" data-count="8">8</strong>
+        <span class="stat-label">checks per document</span>
+      </div>
+      <div class="stat">
+        <span class="stat-icon"><svg class="i"><use href="#i-shield"/></svg></span>
+        <strong class="stat-num" data-count="3">3</strong>
+        <span class="stat-label">verdict levels</span>
+      </div>
+      <div class="stat">
+        <span class="stat-icon"><svg class="i"><use href="#i-cloud-off"/></svg></span>
+        <strong class="stat-num" data-count="0">0</strong>
+        <span class="stat-label">bytes uploaded</span>
+      </div>
+      <div class="stat">
+        <span class="stat-icon"><svg class="i"><use href="#i-camera"/></svg></span>
+        <strong class="stat-num" data-count="1">1</strong>
+        <span class="stat-label">photo to start</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── why we exist ──────────────────────────────────────────── -->
+<section class="section why" id="who">
+  <div class="why-arc" aria-hidden="true">
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300C200 120 400 40 600 40s400 80 600 260" fill="none" stroke="#146BFF" stroke-opacity=".16" stroke-width="1.5" stroke-dasharray="6 10"/></svg>
+  </div>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> Why we exist</span>
+      <h2>Most checks need a server.<br><span class="text-gradient">This one needs a camera.</span></h2>
+      <p>Entitlements still run on paper: rations, wages, pensions, scholarships. Verifying that paper usually means a portal, a connection and a queue. Pramaan moves the first check into the phone already in the hand.</p>
+    </div>
+
+    <div class="compare">
+      <div class="compare-card compare-card--now">
+        <div class="compare-head">
+          <span class="compare-icon compare-icon--bad"><svg class="i"><use href="#i-alert"/></svg></span>
+          <div>
+            <p class="kicker">The reality today</p>
+            <h3>Out of reach &amp; easy to fake</h3>
+          </div>
+        </div>
+        <ul class="dash-list">
+          <li>No signal where the work actually happens</li>
+          <li>A photographed document is easy to alter</li>
+          <li>Portals want uploads, logins and a desktop</li>
+          <li>A wrong document stops a payment for a month</li>
+          <li>The answer depends on who is at the desk</li>
+        </ul>
+      </div>
+
+      <span class="compare-arrow" aria-hidden="true"><svg class="i"><use href="#i-arrow-right"/></svg></span>
+
+      <div class="compare-card compare-card--way">
+        <div class="compare-head">
+          <span class="compare-icon compare-icon--good"><svg class="i"><use href="#i-spark"/></svg></span>
+          <div>
+            <p class="kicker">The Pramaan way</p>
+            <h3>The questions it answers</h3>
+          </div>
+        </div>
+        <ul class="check-list">
+          <li><svg class="i"><use href="#i-check"/></svg>Is the page complete and readable?</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Does the text match the real form?</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Was anything erased or pasted over?</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Is the seal where it belongs?</li>
+          <li><svg class="i"><use href="#i-check"/></svg>What should I do next?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mission-card">
+      <p>Pramaan turns a phone camera into a first check: reading the page, comparing it with the form it claims to be, and saying plainly what it found. <span class="text-gradient">A verdict the worker can defend.</span></p>
+      <span class="kicker">One document at a time</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── showcase ──────────────────────────────────────────────── -->
+<section class="section showcase" id="offline">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> What it looks like</span>
+      <h2>Every verdict, with <span class="text-gradient">its reasons</span></h2>
+      <p>No black box. The screen shows what was read, what failed, and how sure the check is, in a shape a field worker can read at a glance.</p>
+    </div>
+
+    <div class="show-grid">
+      <!-- confidence -->
+      <article class="show-card">
+        <div class="show-top"><span class="tag">Verdict</span></div>
+        <h3>Confidence score</h3>
+        <p>One number under the colour, so a near-miss never reads as a pass.</p>
+        <div class="mock mock-gauge">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#E6EEFB" stroke-width="11"/>
+              <circle class="gauge-ring" cx="60" cy="60" r="50" fill="none" stroke="#0E9F6E" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="30" transform="rotate(-90 60 60)"/>
+            </svg>
+            <div class="gauge-mid"><b>94%</b><span>Green</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- quality gate -->
+      <article class="show-card">
+        <div class="show-top"><span class="tag">Stage 01</span></div>
+        <h3>Quality gate</h3>
+        <p>A bad photo is caught before it becomes a bad verdict.</p>
+        <div class="mock mock-bars">
+          <div class="bar-row"><span>Sharpness</span><i><b style="width:86%"></b></i><em class="ok">pass</em></div>
+          <div class="bar-row"><span>Glare</span><i><b style="width:74%"></b></i><em class="ok">pass</em></div>
+          <div class="bar-row"><span>Edges found</span><i><b style="width:92%"></b></i><em class="ok">pass</em></div>
+          <div class="bar-row"><span>Skew</span><i><b style="width:38%"></b></i><em class="warn">2.4°</em></div>
+        </div>
+      </article>
+
+      <!-- fields -->
+      <article class="show-card">
+        <div class="show-top"><span class="tag">Stage 04</span></div>
+        <h3>Fields read from the page</h3>
+        <p>What the OCR found, put into the shape the check needs.</p>
+        <div class="mock mock-fields">
+          <div class="field-row"><span>Name</span><b>Sunita Devi</b><svg class="i"><use href="#i-check"/></svg></div>
+          <div class="field-row"><span>Scheme</span><b>PMGKAY</b><svg class="i"><use href="#i-check"/></svg></div>
+          <div class="field-row"><span>Household</span><b>4</b><svg class="i"><use href="#i-check"/></svg></div>
+          <div class="field-row is-warn"><span>Issued</span><b>14 / 08 / 2019</b><svg class="i"><use href="#i-alert"/></svg></div>
+        </div>
+      </article>
+
+      <!-- tamper -->
+      <article class="show-card">
+        <div class="show-top"><span class="tag">Stage 07</span></div>
+        <h3>Tamper check</h3>
+        <p>The patch is boxed on the page itself, not described in a log.</p>
+        <div class="mock mock-tamper">
+          <div class="tamper-sheet">
+            <span class="ln w70"></span><span class="ln w88"></span><span class="ln w54"></span>
+            <span class="tamper-box"><i>amount overwritten</i></span>
+            <span class="ln w80"></span><span class="ln w62"></span>
+            <span class="tamper-seal"></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- reasons -->
+      <article class="show-card">
+        <div class="show-top"><span class="tag">Verdict</span><span class="chip chip-review">Yellow</span></div>
+        <h3>Reasons, in order</h3>
+        <p>Three lines: what passed, what needs a look, what failed.</p>
+        <div class="mock mock-reasons">
+          <div class="reason-row r-pass"><svg class="i"><use href="#i-check"/></svg><div><b>Layout matches the reference</b><span>18 of 18 fields in place</span></div></div>
+          <div class="reason-row r-warn"><svg class="i"><use href="#i-alert"/></svg><div><b>Seal is faint at the fold</b><span>Partial ring, two marks missing</span></div></div>
+          <div class="reason-row r-fail"><svg class="i"><use href="#i-x"/></svg><div><b>Issue date reads twice</b><span>2019 under a 2021 overprint</span></div></div>
+        </div>
+      </article>
+
+      <!-- offline queue -->
+      <article class="show-card">
+        <div class="show-top"><span class="tag">Offline</span><span class="chip chip-device">No network</span></div>
+        <h3>Works in a dead zone</h3>
+        <p>Checks run with the radio off. A record stays on the phone.</p>
+        <div class="mock mock-queue">
+          <div class="queue-row"><span class="v v-green"></span><b>Ration card</b><em>green</em><i>saved</i></div>
+          <div class="queue-row"><span class="v v-amber"></span><b>Land record</b><em>yellow</em><i>saved</i></div>
+          <div class="queue-row"><span class="v v-green"></span><b>Job card</b><em>green</em><i>saved</i></div>
+          <p class="queue-note"><svg class="i"><use href="#i-wifioff"/></svg> 0 bytes sent · 3 checks kept on device</p>
+        </div>
+      </article>
+    </div>
+
+    <p class="show-caption">Screens above are illustrative examples, not live checks.</p>
+  </div>
+</section>
+
+<!-- ── principles ────────────────────────────────────────────── -->
+<section class="section principles">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> Why it works</span>
+      <h2>Built to be offline, <span class="text-gradient">explainable and quick</span></h2>
+      <p>Three rules shape every check, because the answer has to hold up in a room with no signal and a queue outside the door.</p>
+    </div>
+
+    <div class="principle-cards">
+      <article class="pcard">
+        <span class="pcard-icon"><svg class="i"><use href="#i-wifioff"/></svg></span>
+        <h3>Offline by default</h3>
+        <p>The photo is read on the phone. There is no server call in the path, so a check behaves the same in a district office and in a village with one bar of signal.</p>
+        <span class="pcard-rule"></span>
+        <strong>0 bytes</strong>
+        <span class="pcard-label">leave the device</span>
+      </article>
+
+      <article class="pcard">
+        <span class="pcard-icon"><svg class="i"><use href="#i-shield"/></svg></span>
+        <h3>Explainable</h3>
+        <p>Every colour carries its evidence. A worker can show the reason to the person in front of them instead of asking them to trust an app.</p>
+        <span class="pcard-rule"></span>
+        <strong>Every verdict</strong>
+        <span class="pcard-label">lists its reasons</span>
+      </article>
+
+      <article class="pcard">
+        <span class="pcard-icon"><svg class="i"><use href="#i-bolt"/></svg></span>
+        <h3>One photo, no forms</h3>
+        <p>No typing, no dropdowns, no account. The check starts from the camera and ends in a colour, which is the only thing the desk has time for.</p>
+        <span class="pcard-rule"></span>
+        <strong>1 photo</strong>
+        <span class="pcard-label">per document</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ───────────────────────────────────────────────────── -->
+<section class="section faq" id="faq">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> Questions</span>
+      <h2 class="h2-sm">What the checker does, and what it doesn't</h2>
+      <p>Where the image goes, what yellow means, and why this is a first check rather than a final word.</p>
+    </div>
+
+    <div class="faq-list" id="faqList">
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          <span>What exactly does Pramaan check?</span>
+          <svg class="i"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="faq-a"><div><p>Eight things, in order: photo quality, page edges and skew, the text on the page, the fields inside that text, the layout against the reference form, the seal and stamp, signs of tampering, and the verdict itself. Each one reports pass, warn or fail, and the verdict is built from those reports.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          <span>Does it need internet?</span>
+          <svg class="i"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="faq-a"><div><p>No. The check runs on the phone, which is the whole point: the documents it is built for are handed over in places where a portal would time out. If the worker wants a copy of the verdict, it is saved on the device and can be shared later when there is a signal.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          <span>Where does the photo go?</span>
+          <svg class="i"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="faq-a"><div><p>Nowhere. The image is read in memory on the device and discarded when the check ends. Nothing is uploaded, so nothing sits on a server waiting to be breached. That is a privacy promise as much as an offline one: the page carries a name, an address and a scheme entitlement.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          <span>What does a yellow verdict mean?</span>
+          <svg class="i"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="faq-a"><div><p>That the check found something it cannot settle on its own: a soft photo, a partial seal, a field that reads two ways. It is not a rejection. Re-shoot the page if the photo was the problem; otherwise hand the document on with the reasons attached so a supervisor decides with the evidence in front of them.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">
+          <span>Can it replace an official verification?</span>
+          <svg class="i"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="faq-a"><div><p>No, and it does not try to. Pramaan is a first check that catches the obvious fakes and the unreadable pages before they reach a counter. The issuing authority still decides. The value is in what never gets that far.</p></div></div>
+      </div>
+    </div>
+
+    <div class="cta-band">
+      <div class="cta-copy">
+        <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> Try the flow</span>
+        <h3>Point it at a page and see the verdict.</h3>
+        <p>Five checks, one photo, a colour and its reasons. The demo runs on the sample above, with no camera and no account.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="#try">Run the check <svg class="i"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/Kaniksha-12/maomao" target="_blank" rel="noopener">Read the code <svg class="i"><use href="#i-arrow-ur"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ── footer ────────────────────────────────────────────────── -->
+<footer class="site-foot">
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3.5h6.5L18 8v12.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.6V8H18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 13.6l1.7 1.7 3.2-3.4" fill="none" stroke="#3ACBFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="brand-word">Pra<em>maan</em></span>
+        </a>
+        <p>An offline document authenticity checker for rural entitlement access. Photograph a page, get a red, yellow or green verdict with reasons, on the phone, without a signal.</p>
+        <p class="foot-field-label">Stay in the loop</p>
+        <form class="foot-form" onsubmit="return false">
+          <input type="email" placeholder="you@example.com" aria-label="Email address">
+          <button class="foot-submit" aria-label="Subscribe"><svg class="i"><use href="#i-arrow-right"/></svg></button>
+        </form>
+        <div class="foot-social">
+          <a href="https://github.com/Kaniksha-12/maomao" target="_blank" rel="noopener" aria-label="GitHub"><svg class="i"><use href="#i-github"/></svg></a>
+          <a href="#top" aria-label="X"><svg class="i"><use href="#i-x-social"/></svg></a>
+          <a href="#top" aria-label="LinkedIn"><svg class="i"><use href="#i-linkedin"/></svg></a>
+          <a href="#top" aria-label="Email"><svg class="i"><use href="#i-mail"/></svg></a>
+        </div>
+      </div>
+
+      <nav class="foot-col" aria-label="Checker">
+        <h4>Checker</h4>
+        <a href="#how">The five checks</a>
+        <a href="#verdicts">Green, yellow, red</a>
+        <a href="#offline">Offline promise</a>
+        <a href="#try">Try the demo</a>
+        <a href="#faq">Questions</a>
+      </nav>
+
+      <nav class="foot-col" aria-label="Project">
+        <h4>Project</h4>
+        <a href="https://github.com/Kaniksha-12/maomao" target="_blank" rel="noopener">Repository</a>
+        <a href="#how">How it works</a>
+        <a href="#who">Who it's for</a>
+        <a href="#faq">Limits</a>
+      </nav>
+
+      <nav class="foot-col" aria-label="Built for">
+        <h4>Built for</h4>
+        <a href="#who">Ration shops</a>
+        <a href="#who">Panchayat offices</a>
+        <a href="#who">Health camps</a>
+        <a href="#who">Pension counters</a>
+      </nav>
+
+      <nav class="foot-col" aria-label="Legal">
+        <h4>Legal</h4>
+        <a href="#faq">Privacy</a>
+        <a href="#faq">Data handling</a>
+        <a href="#faq">Disclaimer</a>
+        <a href="#faq">Contact</a>
+      </nav>
+    </div>
+
+    <div class="foot-rule"></div>
+
+    <div class="foot-bottom">
+      <p>© 2026 maomao · Made in India</p>
+      <p class="foot-tag">Trust the paper, <b>then the payment.</b></p>
+    </div>
+    <p class="foot-fine">Pramaan is a decision aid, not an authority. It does not replace verification by the body that issued the document.</p>
+  </div>
+</footer>
+
+<script src="verdict.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
