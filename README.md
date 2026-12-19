@@ -2,17 +2,17 @@
 
 Reads a photographed document on the phone and returns one JSON verdict: green, yellow or red, with reasons in Hindi and English.
 
-## 🚩 The problem
+## The problem
 
 A field worker checking a land record or a caste certificate has no registry to ask and often no signal. The photo is the only evidence, and a photo is easy to edit.
 
-## 💡 What it does
+## What it does
 
 The package reads the photo on the device and prints one JSON object: a photo-quality gate, the fields it could read, a layout match against a cached template, a set of tamper signals, and a single verdict with reasons. No image leaves the device and nothing here makes a network call.
 
 `CONTRACT.md` describes the JSON. That object is the product; the Android app that takes the photo is the other half of the build.
 
-## 🌟 What is in it
+## What is in it
 
 - Quality gate: blur, glare, skew, perspective, resolution, contrast, brightness. A bad photo goes back for a retake before anything else runs.
 - OCR through Tesseract 4 in English and Hindi, with word boxes mapped back to template fields.
@@ -21,11 +21,11 @@ The package reads the photo on the device and prints one JSON object: a photo-qu
 - A synthetic test set and an accuracy harness you can regenerate.
 - 31 tests.
 
-## 🧠 How it is built
+## How it is built
 
 Python, OpenCV, Pillow, pytesseract, and the Tesseract engine installed separately. Every check is classical image processing or a plain rule. There is no trained model.
 
-## 🛠 Run it
+## Run it
 
 Install Python 3.10+ and the Tesseract engine (UB Mannheim build) with the Hindi language data ticked, then:
 
@@ -37,7 +37,7 @@ py -3.12 -m pytest tests -q
 
 Run everything from the repository root so `python -m docauth` finds the package.
 
-## 🚧 What it is not
+## What it is not
 
 - No trained model. Every score is a hand-written heuristic.
 - Every template shipped is synthetic, drawn by the same generator that made the test images, so a real document will score lower and the layout numbers here are optimistic.
