@@ -72,6 +72,6 @@ each one should return before you try your own.
 
 - No trained model. Every score is a hand-written heuristic.
 - Every template shipped is synthetic, drawn by the same generator that made the test images, so a real document will score lower and the layout numbers here are optimistic.
-- Accuracy on the 44-image synthetic set: capture gate precision and recall 1.00, tamper detection precision 0.93 and recall 0.70, pasted digits caught 0 of 4, re-compressed region caught 0 of 4. These are not real-world numbers.
+- Accuracy on the 44-image synthetic set, recomputed on 2026-12-20 after the template registry fix: capture gate precision and recall 1.00, tamper detection precision 0.93 and recall 0.70, action accuracy 0.86. Per tamper kind: name edit 4/4, date edit 4/4, copied seal 4/4, pasted digits 0/4, re-compressed region 0/4. Running the harness again with all four templates loading returned the same figures, so the numbers published earlier were right even while the registry was broken; `python scripts/evaluate.py` regenerates them. These are not real-world numbers.
 - Tesseract is slow and literal, and weaker on Devanagari than on Latin text.
 - Nothing is checked against a registry. It only says the photo is readable, the layout looks like this type, and these pixels look edited.

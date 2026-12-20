@@ -915,13 +915,12 @@
       "expected_action": "review",
       "action": "review",
       "verdict": "yellow",
-      "score": 0.972,
+      "score": 0.992,
       "capture_status": "ok",
       "tamper_codes": [
         "TAMPER_FIELD_OVERWRITE"
       ],
       "all_codes": [
-        "FIELD_INVALID_FORMAT",
         "TAMPER_FIELD_OVERWRITE",
         "TEMPLATE_IS_SYNTHETIC",
         "TEMPLATE_MATCHED"
