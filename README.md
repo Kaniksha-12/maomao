@@ -27,17 +27,45 @@ Python, OpenCV, Pillow, pytesseract, and the Tesseract engine installed separate
 
 ## Run it
 
-Install Python 3.10+ and the Tesseract engine (UB Mannheim build) with the Hindi language data ticked, then:
+You need Python 3.10 or newer, and the Tesseract engine. On Windows that is the UB
+Mannheim build; tick **Hindi** in its installer's language list, because a default
+install ships English only and Devanagari text then comes back empty.
 
-```bash
-py -3.12 -m pip install -r requirements.txt
-py -3.12 -m docauth check samples\land_record.jpg --pretty
-py -3.12 -m pytest tests -q
-```
+1. Open Command Prompt in the repository folder, the one holding `docauth`, `scripts`
+   and `samples`. Every command below runs from there; from anywhere else
+   `python -m docauth` cannot find the package.
+2. Install the dependencies. `py -3.12` works when the Python launcher has 3.12; if
+   `py -3.12 --version` says it cannot find that version, use `py -3` or `python`
+   instead, in every command below.
 
-Run everything from the repository root so `python -m docauth` finds the package.
+   ```bash
+   py -3.12 -m pip install -r requirements.txt
+   ```
 
-Four ready-made documents sit in `samples/`: two clean, one blurred and one tampered. Start there instead of hunting for a photo, and read `samples/README.md` for the verdict each one should return before you try your own.
+3. Check a sample photo. `samples\land_record_clean.jpg` is a generated document, so
+   nothing private is involved:
+
+   ```bash
+   py -3.12 -m docauth check samples\land_record_clean.jpg --pretty
+   ```
+
+   If Tesseract is installed but not on PATH, the run reports
+   `OCR_ENGINE_UNAVAILABLE`. Point at the engine once instead of editing PATH:
+
+   ```bash
+   py -3.12 -m docauth check samples\land_record_clean.jpg --tesseract-cmd "C:\Program Files\Tesseract-OCR\tesseract.exe" --pretty
+   ```
+
+4. Run the tests. `pytest` is not in `requirements.txt`; it is in `requirements-dev.txt`:
+
+   ```bash
+   py -3.12 -m pip install -r requirements-dev.txt
+   py -3.12 -m pytest tests -q
+   ```
+
+Four ready-made documents sit in `samples/`: two clean, one blurred and one tampered.
+Start there instead of hunting for a photo, and read `samples/README.md` for the verdict
+each one should return before you try your own.
 
 ## What it is not
 
