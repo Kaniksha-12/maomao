@@ -37,6 +37,8 @@ py -3.12 -m pytest tests -q
 
 Run everything from the repository root so `python -m docauth` finds the package.
 
+Four ready-made documents sit in `samples/`: two clean, one blurred and one tampered. Start there instead of hunting for a photo, and read `samples/README.md` for the verdict each one should return before you try your own.
+
 ## What it is not
 
 - No trained model. Every score is a hand-written heuristic.
