@@ -134,35 +134,80 @@ class Template:
     cols: np.ndarray = field(repr=False, default=None)
 
 
-def load_registry(template_dir: Path) -> List[Template]:
+def _template_files(folder: Path) -> Tuple[Optional[Path], Optional[Path]]:
+    """Find a folder's template pair, tolerating a name mangled by an upload.
+
+    A file dropped in through the GitHub web UI arrives as "template (2).json".
+    Both forms are accepted, and the plain name wins when both are present.
+    """
+    meta_path: Optional[Path] = folder / "template.json"
+    img_path: Optional[Path] = folder / "template.png"
+    if not meta_path.exists():
+        found = sorted(folder.glob("template*.json"))
+        meta_path = found[0] if found else None
+    if not img_path.exists():
+        found = sorted(folder.glob("template*.png"))
+        img_path = found[0] if found else None
+    return meta_path, img_path
+
+
+def load_registry(template_dir: Path, problems: Optional[List[str]] = None) -> List[Template]:
+    """Load every template the registry lists.
+
+    A type that cannot be loaded is not dropped in silence: pass `problems` and
+    each skipped entry is described there, because a missing template changes
+    every verdict the pipeline gives for that document type.
+    """
     index_path = Path(template_dir) / REGISTRY_FILE
     if not index_path.exists():
+        if problems is not None:
+            problems.append(f"no {REGISTRY_FILE} in {template_dir}")
         return []
     try:
         index = json.loads(index_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        if problems is not None:
+            problems.append(f"{index_path} is not valid JSON")
         return []
     out: List[Template] = []
+    loaded: Dict[str, str] = {}
     for entry in index.get("templates", []):
-        folder = Path(template_dir) / entry.get("path", entry.get("document_type", ""))
-        meta_path = folder / "template.json"
-        img_path = folder / "template.png"
-        if not meta_path.exists() or not img_path.exists():
+        name = entry.get("document_type", "")
+        folder = Path(template_dir) / entry.get("path", name)
+        meta_path, img_path = _template_files(folder)
+        if meta_path is None or img_path is None:
+            if problems is not None:
+                problems.append(
+                    f"{name or folder.name}: no template.json and template.png in {folder}"
+                )
             continue
         try:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            if problems is not None:
+                problems.append(f"{meta_path} is not valid JSON")
             continue
         img = cv2.imread(str(img_path), cv2.IMREAD_GRAYSCALE)
         if img is None:
+            if problems is not None:
+                problems.append(f"{img_path} could not be read as an image")
             continue
         canvas = tuple(meta.get("canvas") or [img.shape[1], img.shape[0]])
         if (img.shape[1], img.shape[0]) != tuple(canvas):
             img = cv2.resize(img, tuple(canvas), interpolation=cv2.INTER_AREA)
         flat = flatten_illumination(img)
         rows, cols = ink_profiles(flat)
+        document_type = meta.get("document_type", name or folder.name)
+        if document_type in loaded:
+            # Two folders claiming one type: the second would silently win or lose.
+            if problems is not None:
+                problems.append(
+                    f"{folder.name}: document_type {document_type!r} is already loaded from {loaded[document_type]}"
+                )
+            continue
+        loaded[document_type] = folder.name
         out.append(Template(
-            document_type=meta.get("document_type", entry.get("document_type", folder.name)),
+            document_type=document_type,
             directory=folder,
             canvas=canvas,
             fields={k: list(v) for k, v in (meta.get("fields") or {}).items()},
@@ -173,9 +218,12 @@ def load_registry(template_dir: Path) -> List[Template]:
             rows=rows,
             cols=cols,
         ))
+    if problems is not None:
+        for listed in index.get("templates", []):
+            name = listed.get("document_type")
+            if name and name not in loaded:
+                problems.append(f"{name}: listed in {REGISTRY_FILE} but no template was loaded for it")
     return out
-
-
 def _orb_overlap(a: np.ndarray, b: np.ndarray) -> float:
     orb = cv2.ORB_create(nfeatures=600)
     ka, da = orb.detectAndCompute(a, None)

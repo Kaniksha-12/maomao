@@ -19,7 +19,8 @@ The package reads the photo on the device and prints one JSON object: a photo-qu
 - Layout match: illumination-flattened SSIM and ink-projection correlation against a template, with ORB overlap as a weak third signal.
 - Tamper signals: error level analysis, paper-noise consistency, per-field character height and stroke weight, duplicated digit groups, copied or misplaced seals, date order, painted-over fields.
 - A synthetic test set and an accuracy harness you can regenerate.
-- 31 tests.
+- Four document types, each with a template: land record, caste certificate, ration card and income proof. `python -m docauth templates` lists the ones installed.
+- 29 tests.
 
 ## How it is built
 

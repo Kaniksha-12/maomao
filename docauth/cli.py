@@ -49,7 +49,10 @@ def main(argv=None) -> int:
         cfg = Config()
         if args.template_dir:
             cfg.template_dir = Path(args.template_dir)
-        tpls = load_registry(cfg.template_dir)
+        problems: list[str] = []
+        tpls = load_registry(cfg.template_dir, problems)
+        for problem in problems:
+            print(f"warning: {problem}", file=sys.stderr)
         if args.json:
             print(json.dumps([{
                 "document_type": t.document_type,
