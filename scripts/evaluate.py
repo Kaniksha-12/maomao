@@ -44,7 +44,7 @@ def main() -> int:
     ap.add_argument("--dataset", default=str(ROOT / "dataset"))
     ap.add_argument("--out", default=str(ROOT / "reports" / "accuracy_synthetic.json"))
     ap.add_argument("--quiet", action="store_true")
-    ap.add_argument("--types", nargs="*", default=None, help="only these document types")
+    ap.add_argument("--types", nargs="+", default=None, help="only these document types")
     args = ap.parse_args()
 
     dataset = Path(args.dataset)
@@ -61,6 +61,8 @@ def main() -> int:
 
     entries = [e for e in manifest["images"]
                if not args.types or e["document_type"] in args.types]
+    if not entries:
+        ap.error("no images match the selection; the report was not written")
     for entry in entries:
         result = check_document(str(dataset / entry["file"]), cfg)
         codes_hit = {r["code"] for r in result["reasons"]}
