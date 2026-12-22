@@ -97,10 +97,16 @@ def build_variants(doc_type: str) -> List[Tuple[str, Callable, dict]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "dataset"))
-    ap.add_argument("--types", nargs="*", default=list(synth.SAMPLES))
-    ap.add_argument("--variants", nargs="*", default=None,
+    ap.add_argument("--types", nargs="+", choices=sorted(synth.SAMPLES), default=list(synth.SAMPLES))
+    ap.add_argument("--variants", nargs="+", default=None,
                     help="subset of variants, e.g. clean blur tamper_name")
     args = ap.parse_args()
+
+    if args.variants:
+        valid = {name for name, _, _ in build_variants(args.types[0])}
+        unknown = sorted(set(args.variants) - valid)
+        if unknown:
+            ap.error(f"unknown variant(s): {', '.join(unknown)}; choose from {', '.join(sorted(valid))}")
 
     out = Path(args.out)
     entries: List[dict] = []
