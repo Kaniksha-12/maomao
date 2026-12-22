@@ -11,13 +11,20 @@ page carries a footer saying it is synthetic.
 | `blurry_photo.jpg` | `--variants blur` | capture fails, verdict red, action `retake` (`BLUR_HIGH`, `LOW_CONTRAST`) |
 | `land_record_tampered.jpg` | `--variants tamper_name` | capture ok, tamper signal on the name field, action `review` |
 
-Regenerate them from the repository root:
+Regenerate them from the repository root. Use a new output folder so the tracked demo images stay unchanged:
 
 ```bash
-python scripts/generate_dataset.py --out /tmp/samples --types land_record --variants clean blur tamper_name
+python scripts/generate_dataset.py --out regenerated-samples --types land_record --variants clean blur tamper_name
+python scripts/generate_dataset.py --out regenerated-ration --types ration_card --variants clean
 ```
 
-The verdicts above assume Tesseract is installed with the Hindi language data. Without
-it the pipeline reports `OCR_ENGINE_UNAVAILABLE` and returns yellow instead of green:
-that is the pipeline refusing to claim a document is good when it could not read it,
-not a broken sample.
+The generator keeps the original variant names. The tracked `blurry_photo.jpg`
+corresponds to `regenerated-samples/land_record/land_record_blur.jpg`, and
+`land_record_tampered.jpg` corresponds to
+`regenerated-samples/land_record/land_record_tamper_name.jpg`. Each output folder
+also has a manifest with the expected outcome for each image.
+
+If the OCR result differs, run `tesseract --list-langs`. A missing `hin` language
+pack can produce `OCR_LANGUAGE_HINDI_UNAVAILABLE` while OCR falls back to English.
+`OCR_ENGINE_UNAVAILABLE` means the engine could not be found or could not run.
+The blurred sample is rejected before OCR, so neither OCR issue changes that retake.
