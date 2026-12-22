@@ -16,14 +16,15 @@ the app must not depend on it.
 
 ```
 python -m docauth check <image-path> [--pretty] [--out FILE] [--template-dir DIR]
-                        [--tesseract-cmd PATH] [--lang eng+hin] [--debug-dir DIR]
+                        [--tesseract-cmd PATH] [--lang eng+hin] [--debug-dir DIR] [--quiet]
 ```
 
 One image in, one JSON object on stdout, exit code 0 whenever the image was
-processed (even for a `retake` or a `red` verdict). Exit code 1 means the
-command itself failed (bad arguments, unreadable output path). An image that
-cannot be opened still produces JSON: `action: "retake"`, reason
-`IMAGE_UNREADABLE`.
+processed (even for a `retake` or a `red` verdict). With `--out FILE`, a copy
+is also written to that file. Use `--quiet` with `--out FILE` to suppress stdout
+without throwing away the verdict. Invalid command arguments exit with code 2;
+an output write failure exits nonzero. An image that cannot be opened still
+produces JSON: `action: "retake"`, reason `IMAGE_UNREADABLE`.
 
 The result never includes the image. Nothing leaves the device.
 
@@ -61,7 +62,8 @@ labelled as a fake document.
 | `null` | `retake` | the photo is unusable; authenticity was not judged |
 
 When `action` is `retake`, `verdict` and `score` are `null`, and `reasons`
-contains only the capture reasons. The app should not show a colour in that case.
+contains only the capture reasons. Other check details may still be present for
+diagnostics, but app screens should ignore them and leave the colour unset.
 
 ### score
 
