@@ -42,8 +42,17 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
-    if args.command == "check" and args.quiet and not args.out:
-        parser.error("check --quiet requires --out so the verdict is saved")
+    if args.command == "check":
+        if args.quiet and not args.out:
+            parser.error("check --quiet requires --out so the verdict is saved")
+        if args.out:
+            image_path = Path(args.image)
+            output_path = Path(args.out)
+            same_path = image_path.resolve() == output_path.resolve()
+            if not same_path and image_path.exists() and output_path.exists():
+                same_path = image_path.samefile(output_path)
+            if same_path:
+                parser.error("check --out must not overwrite the input image")
     if args.command in (None, "version"):
         print(f"docauth {__version__} (contract {CONTRACT_VERSION})")
         return 0
