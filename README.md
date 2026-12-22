@@ -64,9 +64,18 @@ install ships English only and Devanagari text then comes back empty.
    py -3.12 -m pytest tests -q
    ```
 
-Four ready-made documents sit in `samples/`: two clean, one blurred and one tampered.
-Start there instead of hunting for a photo, and read `samples/README.md` for the verdict
-each one should return before you try your own.
+### Try the retake and review paths
+
+Run these from the same repository folder:
+
+```bash
+py -3.12 -m docauth check samples\blurry_photo.jpg --pretty
+py -3.12 -m docauth check samples\land_record_tampered.jpg --pretty
+```
+
+The blurred sample should return `action: retake` before OCR. The name-edit sample
+should return `action: review`. See the [sample guide](samples/README.md) for all
+four files and what to check if your output differs.
 
 ## What it is not
 
