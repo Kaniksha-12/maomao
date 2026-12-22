@@ -40,7 +40,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "check" and args.quiet and not args.out:
+        parser.error("check --quiet requires --out so the verdict is saved")
     if args.command in (None, "version"):
         print(f"docauth {__version__} (contract {CONTRACT_VERSION})")
         return 0
