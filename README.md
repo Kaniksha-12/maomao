@@ -14,7 +14,7 @@ The package reads the photo on the device and prints one JSON object: a photo-qu
 
 ## What is in it
 
-- Quality gate: blur, glare, skew, perspective, resolution, contrast, brightness. A bad photo goes back for a retake before anything else runs.
+- Quality gate: blur, glare, skew, perspective, resolution, contrast, brightness. A bad photo gets a retake recommendation instead of an authenticity verdict.
 - OCR through Tesseract 4 in English and Hindi, with word boxes mapped back to template fields.
 - Layout match: illumination-flattened SSIM and ink-projection correlation against a template, with ORB overlap as a weak third signal.
 - Tamper signals: error level analysis, paper-noise consistency, per-field character height and stroke weight, duplicated digit groups, copied or misplaced seals, date order, painted-over fields.
@@ -73,9 +73,15 @@ py -3.12 -m docauth check samples\blurry_photo.jpg --pretty
 py -3.12 -m docauth check samples\land_record_tampered.jpg --pretty
 ```
 
-The blurred sample should return `action: retake` before OCR. The name-edit sample
-should return `action: review`. See the [sample guide](samples/README.md) for all
+The blurred sample should return `"action": "retake"` with no authenticity
+verdict. The name-edit sample should return `"action": "review"`. See the [sample guide](samples/README.md) for all
 four files and what to check if your output differs.
+
+## Browser preview
+
+Open [the static web demo](web/README.md) to preview the interface with a fixed
+sample verdict. It does not run the Python checker or scan your own photo. Use
+the CLI above when you want the verdict for a real input file.
 
 ## What it is not
 
