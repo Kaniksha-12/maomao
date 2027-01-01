@@ -94,7 +94,8 @@ def check_document(image_path: str, cfg: Optional[Config] = None) -> dict:
         cv2.imwrite(os.path.join(debug_dir, "02_warped.png"), warped)
 
     # 3. which document is this? ------------------------------------------
-    templates = template.load_registry(cfg.template_dir)
+    registry_problems: list[str] = []
+    templates = template.load_registry(cfg.template_dir, registry_problems)
     tpl = template.identify(warped, templates, cfg)
     doc_type = tpl.get("document_type")
     regions = tpl.get("fields") or {}
@@ -188,6 +189,7 @@ def check_document(image_path: str, cfg: Optional[Config] = None) -> dict:
                 "skew_block": cfg.skew_block,
             },
             "template_dir": str(cfg.template_dir),
+            "template_problems": registry_problems,
         },
     }
     return result
